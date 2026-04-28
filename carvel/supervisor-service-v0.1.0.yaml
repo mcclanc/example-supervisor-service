@@ -1,0 +1,54 @@
+# vSphere / vCenter: Workload Management → Services → drag this file to "Add New Service"
+# (Requires matching imgpkg bundle pushed; replace the image: line with your published bundle.)
+#
+# CLI (govc 0.37+): govc namespace.service.create -spec-type=carvel carvel/supervisor-service-v0.1.0.yaml
+#
+# ---
+# Package + PackageMetadata (Carvel) — this is the format vCenter registers by default (see govmomi -spec-type carvel).
+---
+apiVersion: data.packaging.carvel.dev/v1alpha1
+kind: PackageMetadata
+metadata:
+  name: tanzu.platform.github.example-supervisor
+  labels:
+    app: tanzu-platform
+spec:
+  displayName: Tanzu Platform
+  shortDescription: Sample "shell" supervisor service (ConfigMap/Namespace only)
+  longDescription: |
+    Placeholder for building on top of vSphere Supervisor Services. The workload is a
+    Namespace and ConfigMap—publish the imgpkg bundle (see bundle/ and scripts/), point
+    the Package at your registry, then add this file to vCenter. Install the version
+    onto Supervisors from Supervisor Management → Services.
+  providerName: example-supervisor-service
+  supportDescription: Example / lab use — replace with your support statement for production
+---
+apiVersion: data.packaging.carvel.dev/v1alpha1
+kind: Package
+metadata:
+  name: tanzu.platform.github.example-supervisor.0.1.0
+  labels:
+    app: tanzu-platform
+spec:
+  refName: tanzu.platform.github.example-supervisor
+  version: 0.1.0
+  releaseNotes: |-
+    Initial 0.1.0 — shell workload (ConfigMap) for vCenter/Supervisor smoke tests
+  licenses:
+    - Apache-2.0
+  valuesSchema:
+    openAPIv3:
+      type: object
+      additionalProperties: false
+  template:
+    spec:
+      fetch:
+        - imgpkgBundle:
+            # REQUIRED: run scripts/publish-bundle (after docker login) and paste the pushed imgpkg reference here
+            image: CHANGEME-REGISTRY.EXAMPLE.COM/path/tanzu-platform-sample:0.1.0
+      template:
+        - ytt:
+            paths:
+              - config
+      deploy:
+        - kapp: {}
